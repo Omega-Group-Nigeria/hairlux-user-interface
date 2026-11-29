@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.omegapathway.hairlux",
-      "sha256_cert_fingerprints": ["70:5E:B5:DA:10:1F:DF:D9:BB:B3:B2:BB:09:93:DC:12:E2:5B:A8:87:3E:0C:F8:06:49:81:AC:2F:E7:CF:41:98"]
+      "sha256_cert_fingerprints": ["B9:E7:D4:CF:D3:7C:7A:C0:3A:11:02:A4:E2:CF:94:C1:1C:59:A8:74:7B:EC:D1:4A:17:8C:E7:05:36:B0:2B:6D"]
     }
   },
   {
