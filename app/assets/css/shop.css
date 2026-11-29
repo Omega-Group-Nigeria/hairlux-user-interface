@@ -185,6 +185,18 @@ body {
 .pcard { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; cursor: pointer; transition: transform .15s; text-align: left; padding: 0; font: inherit; color: var(--text); }
 .pcard:hover { transform: translateY(-2px); }
 .pcard .ph { aspect-ratio: 1; background: var(--surface-2) center/cover no-repeat; position: relative; }
+/* Wishlist heart (cards: corner of the photo; product details: a button with words) */
+.wish { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; user-select: none; }
+.wish svg { fill: none; stroke: currentColor; stroke-width: 2; transition: transform .15s; }
+.wish.on svg { fill: #e0245e; stroke: #e0245e; }
+.wish:active svg { transform: scale(.85); }
+.pcard .wish { position: absolute; right: 8px; top: 8px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: #1a1a1a; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+.wish.big { height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); font-weight: 600; font-size: 14px; }
+.wish.big.on { border-color: #e0245e; color: #e0245e; }
+.wish:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.chip-saved { display: inline-flex; align-items: center; gap: 6px; }
+.chip-saved svg { width: 14px; height: 14px; fill: #e0245e; stroke: #e0245e; stroke-width: 2; }
+.chip-saved.active svg { fill: #fff; stroke: #fff; }
 .pcard .flag { position: absolute; left: 10px; top: 10px; background: rgba(20, 23, 28, .78); color: #fff; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
 .pcard .body { padding: 14px; display: grid; gap: 6px; flex: 1; }
 .pcard .cat { font-size: 12px; color: var(--muted); }
