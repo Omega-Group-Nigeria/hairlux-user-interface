@@ -6,8 +6,9 @@
  * Runs on the public /shop.html (anyone can browse, search and open a
  * product; adding to the cart asks guests to sign in and brings them back
  * to the product) and on app/shop.html inside the customer dashboard.
- * Links: shop.html?product=<id> opens a product, ?q=<text> searches,
- * ?saved=1 shows the wishlist.
+ * Links: shop.html?product=<id> opens a product, ?category=<id> lists a
+ * category, ?q=<text> searches, ?saved=1 shows the wishlist (push
+ * notifications for a product or category link here too).
  *
  * Wishlist: a heart on each product saves it (signed-in customers; guests
  * are asked to sign in and come back). The "Saved" chip lists saved items.
@@ -131,9 +132,9 @@
   async function loadCategories() {
     try {
       var cats = await K.api('/shop/categories');
-      $('cats').innerHTML = '<button class="chip' + (state.saved ? '' : ' active') + '" data-cat="">All</button>' +
+      $('cats').innerHTML = '<button class="chip' + (state.saved || state.cat ? '' : ' active') + '" data-cat="">All</button>' +
         '<button class="chip chip-saved' + (state.saved ? ' active' : '') + '" data-saved="1">' + HEART + ' Saved</button>' + (cats || []).map(function (c) {
-        return '<button class="chip" data-cat="' + esc(c.id) + '">' + esc(c.name) + '</button>';
+        return '<button class="chip' + (!state.saved && state.cat === c.id ? ' active' : '') + '" data-cat="' + esc(c.id) + '">' + esc(c.name) + '</button>';
       }).join('');
     } catch (_) { /* categories are optional */ }
   }
@@ -294,6 +295,7 @@
     if (!signedIn()) $('cart-fab').hidden = true;
     if (params.get('q')) { state.q = params.get('q').trim(); $('q').value = state.q; }
     state.saved = params.get('saved') === '1' && signedIn();
+    if (!state.saved && params.get('category')) state.cat = params.get('category').trim();
     loadCategories();
     if (state.saved) loadSaved(); else load();
     loadWish();
