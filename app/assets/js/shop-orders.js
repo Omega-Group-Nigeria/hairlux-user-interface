@@ -78,6 +78,7 @@
       '<div><div class="panel"><h3>Payment</h3>' +
       '<div class="sum-row"><span>Items</span><span>' + K.ngn(o.subtotal) + '</span></div>' +
       '<div class="sum-row"><span>Delivery</span><span>' + K.ngn(o.deliveryFee) + '</span></div>' +
+      (o.podHandlingFee > 0 ? '<div class="sum-row"><span>Pay on Delivery handling fee</span><span>' + K.ngn(o.podHandlingFee) + '</span></div>' : '') +
       '<div class="sum-row total"><span>Total</span><span>' + K.ngn(o.totalAmount) + '</span></div>' +
       '<div class="sum-row"><span>Method</span><span>' + (o.paymentMethod === 'PAY_ON_DELIVERY' ? 'Pay on Delivery' : 'Wallet') + '</span></div>' +
       '<div class="sum-row"><span>Paid</span><span>' + K.ngn(o.amountPaid) + '</span></div>' +
