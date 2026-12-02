@@ -87,6 +87,7 @@
     var pod = q && q.payment && q.payment.payOnDelivery;
     if (pod && !pod.available && st.method === 'PAY_ON_DELIVERY') st.method = 'WALLET';
     var payNow = q ? (st.method === 'PAY_ON_DELIVERY' && pod && pod.available ? pod.payNow : q.payment.wallet.payNow) : null;
+    var podChosen = !!(q && st.method === 'PAY_ON_DELIVERY' && pod && pod.available);
     var short = q && st.wallet !== null && payNow > st.wallet;
 
     var addr = st.addresses.length
@@ -112,16 +113,18 @@
         payOption('WALLET', 'Pay now from wallet', 'Pay ' + K.ngn(q.payment.wallet.payNow) + ' now.', true) +
         payOption('PAY_ON_DELIVERY', 'Pay on Delivery',
           pod.available
-            ? 'Pay ' + K.ngn(pod.payNow) + ' now (' + pod.downpaymentPercent + '% of items plus delivery). Pay the balance of ' + K.ngn(pod.balanceDue) + ' before your order is handed over.'
+            ? 'Pay ' + K.ngn(pod.payNow) + ' now (' + pod.downpaymentPercent + '% of items plus delivery). Pay the balance of ' + K.ngn(pod.balanceDue) + ' on delivery' +
+              (pod.handlingFee > 0 ? ', which includes a ' + K.ngn(pod.handlingFee) + ' handling fee (' + pod.handlingFeePercent + '%) for collecting it' : '') + '.'
             : esc(pod.reason || 'Not available for this order.'), !!pod.available) +
         couponBox(q) +
         '<div style="margin-top:14px">' +
         '<div class="sum-row"><span>Items</span><span>' + K.ngn(q.subtotal) + '</span></div>' +
         '<div class="sum-row"><span>Delivery' + (q.shipments > 1 ? ' (' + q.shipments + ' deliveries)' : '') + '</span><span>' + K.ngn(q.deliveryFee) + '</span></div>' +
         (q.discount ? '<div class="sum-row" style="color:#2fb344"><span>Discount (' + esc(q.discount.code) + ')</span><span>-' + K.ngn(q.discount.amount) + '</span></div>' : '') +
-        '<div class="sum-row total"><span>Total</span><span>' + K.ngn(q.totalAmount) + '</span></div>' +
+        (podChosen && pod.handlingFee > 0 ? '<div class="sum-row"><span>Pay on Delivery handling fee (' + pod.handlingFeePercent + '%)</span><span>' + K.ngn(pod.handlingFee) + '</span></div>' : '') +
+        '<div class="sum-row total"><span>Total</span><span>' + K.ngn(podChosen && pod.totalAmount != null ? pod.totalAmount : q.totalAmount) + '</span></div>' +
         '<div class="sum-row" style="font-weight:600"><span>Pay now</span><span>' + K.ngn(payNow) + '</span></div>' +
-        (st.method === 'PAY_ON_DELIVERY' && pod.available ? '<div class="sum-row"><span>Pay before delivery</span><span>' + K.ngn(pod.balanceDue) + '</span></div>' : '') +
+        (podChosen ? '<div class="sum-row"><span>Pay on delivery</span><span>' + K.ngn(pod.balanceDue) + '</span></div>' : '') +
         '</div>' +
         (q.shipments > 1 ? '<div class="small muted" style="margin:8px 0">Your items may arrive in ' + q.shipments + ' separate deliveries.</div>' : '') +
         '<div class="small muted" style="margin:10px 0">Wallet balance: <strong>' + (st.wallet === null ? '-' : K.ngn(st.wallet)) + '</strong></div>' +
