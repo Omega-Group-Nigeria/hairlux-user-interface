@@ -22,7 +22,7 @@
     return '<a class="ocard" href="shop-orders.html?id=' + esc(o.id) + '"><div class="top"><span class="code">' + esc(o.orderCode) + '</span>' + K.pill(overall(o)) + '</div>' +
       '<div class="small muted">' + esc(names) + '</div>' +
       '<div class="top small"><span class="muted">' + K.dateTime(o.createdAt) + ' &middot; ' + count + ' item' + (count === 1 ? '' : 's') + '</span><strong>' + K.ngn(o.totalAmount) + '</strong></div>' +
-      (o.balanceDue > 0 && o.status !== 'CANCELLED' ? '<div class="note warn" style="margin:0">Balance of ' + K.ngn(o.balanceDue) + ' to pay before delivery</div>' : '') + '</a>';
+      (o.balanceDue > 0 && o.status !== 'CANCELLED' ? '<div class="note warn" style="margin:0">Balance of ' + K.ngn(o.balanceDue) + (o.courierCollects ? ' to pay the rider on delivery' : ' to pay before delivery') + '</div>' : '') + '</a>';
   }
 
   async function loadList() {
@@ -37,6 +37,11 @@
   }
 
   function codeBox(o) {
+    // Delivered by Fez as cash on delivery: the rider collects the balance.
+    if (o.courierCollects && o.balanceDue > 0 && o.status !== 'CANCELLED') {
+      return '<div class="note warn"><strong>Pay the rider ' + K.ngn(o.balanceDue) + ' on delivery</strong>' +
+        'Our delivery partner, Fez, will collect the balance when your order arrives and send you a code to confirm you received it.</div>';
+    }
     switch (o.deliveryCodeStatus) {
       case 'AVAILABLE':
         return '<div class="dcode"><div class="small">Your delivery code</div><div class="digits">' + esc(o.deliveryCode) + '</div>' +
@@ -73,6 +78,7 @@
       '<div><div class="panel"><h3>Payment</h3>' +
       '<div class="sum-row"><span>Items</span><span>' + K.ngn(o.subtotal) + '</span></div>' +
       '<div class="sum-row"><span>Delivery</span><span>' + K.ngn(o.deliveryFee) + '</span></div>' +
+      (o.podHandlingFee > 0 ? '<div class="sum-row"><span>Pay on Delivery handling fee</span><span>' + K.ngn(o.podHandlingFee) + '</span></div>' : '') +
       '<div class="sum-row total"><span>Total</span><span>' + K.ngn(o.totalAmount) + '</span></div>' +
       '<div class="sum-row"><span>Method</span><span>' + (o.paymentMethod === 'PAY_ON_DELIVERY' ? 'Pay on Delivery' : 'Wallet') + '</span></div>' +
       '<div class="sum-row"><span>Paid</span><span>' + K.ngn(o.amountPaid) + '</span></div>' +
