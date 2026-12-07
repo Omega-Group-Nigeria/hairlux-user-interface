@@ -1801,10 +1801,51 @@
 
       body.innerHTML = renderBanner(app) +
         renderOfferBanner(app) +
+        '<div id="appointment-letter-slot"></div>' +
         '<div class="g2">' +
         renderTimeline(app) +
         '<div style="display:flex;flex-direction:column;gap:14px">' + renderDetails(app) + employedCta + '</div>' +
         '</div>';
+    }
+
+    // ── Appointment letter: download it, upload the signed copy ─────────────
+    function renderAppointmentLetter(letter) {
+      var slot = document.getElementById('appointment-letter-slot');
+      if (!slot) return;
+      if (!letter) { slot.innerHTML = ''; return; }
+      var signed = letter.signedCopy;
+      slot.innerHTML =
+        '<div class="card" style="margin-bottom:14px"><div class="card-b">' +
+        '<div class="tag">' + (letter.status === 'SIGNED' ? '✓ Signed' : 'Action needed') + '</div>' +
+        '<h3 style="margin:8px 0 4px">Your appointment letter</h3>' +
+        '<p style="font-size:13px;margin:0 0 12px">' + (letter.status === 'SIGNED'
+          ? 'Thank you: HR has your signed copy' + (letter.signedAt ? ' (' + formatDate(letter.signedAt) + ')' : '') + '. You can upload a new one if needed.'
+          : 'Download your letter, sign it, then upload the signed copy here (a PDF, or a clear photo as JPG or PNG, up to 10 MB).') + '</p>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+        (letter.pdf && letter.pdf.downloadUrl ? '<a class="btn btn-ghost" style="flex:1;text-align:center" href="' + escapeHtml(letter.pdf.downloadUrl) + '" target="_blank" rel="noopener">Download letter</a>' : '') +
+        (signed && signed.viewUrl ? '<a class="btn btn-ghost" style="flex:1;text-align:center" href="' + escapeHtml(signed.viewUrl) + '" target="_blank" rel="noopener">View signed copy</a>' : '') +
+        '<label class="btn btn-gold" style="flex:1;text-align:center;cursor:pointer" id="signed-upload-label">' + (signed ? 'Upload again' : 'Upload signed copy') +
+        '<input type="file" id="signed-upload-input" accept="application/pdf,image/jpeg,image/png" style="display:none"></label>' +
+        '</div><div id="signed-upload-status" style="font-size:12px;margin-top:8px"></div>' +
+        '</div></div>';
+      document.getElementById('signed-upload-input').addEventListener('change', async function () {
+        var file = this.files[0];
+        if (!file) return;
+        var status = document.getElementById('signed-upload-status');
+        if (file.size > 10 * 1024 * 1024) { status.textContent = 'That file is over 10 MB. Use a smaller scan or photo.'; return; }
+        status.textContent = 'Uploading...';
+        document.getElementById('signed-upload-label').style.opacity = '.6';
+        try {
+          renderAppointmentLetter(await ApplicantAPI.uploadSignedLetter(file));
+          document.getElementById('signed-upload-status').textContent = 'Signed copy received. HR has been told.';
+        } catch (err) {
+          status.textContent = (err && err.message) || 'The upload failed. Try again.';
+          document.getElementById('signed-upload-label').style.opacity = '';
+        }
+      });
+    }
+    function loadAppointmentLetter() {
+      ApplicantAPI.getAppointmentLetter().then(renderAppointmentLetter).catch(function () { /* no letter card */ });
     }
 
     function renderError(message) {
@@ -1824,6 +1865,7 @@
       ApplicantAPI.getMe()
         .then(function (res) {
           render(res.data);
+          loadAppointmentLetter();
         })
         .catch(function (err) {
           if (err && (err.status === 401 || err.status === 403)) {

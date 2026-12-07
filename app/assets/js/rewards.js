@@ -94,7 +94,7 @@
             <div class="rwd-birthday-current">
               <div class="rwd-birthday-icon">🎂</div>
               <div>
-                <div class="rwd-birthday-date">${fmtDayMonth(bday.day, bday.month)}</div>
+                <div class="rwd-birthday-date">${fmtDayMonth(bday.day, bday.month)}${bday.year ? ' ' + bday.year : ''}</div>
                 <div class="rwd-birthday-lock-note">${locked ? `Can next be changed on ${fmtDate(bday.nextPermittedEditDate)}` : 'You can update this whenever you like.'}</div>
               </div>
             </div>`;
@@ -107,6 +107,9 @@
             .map(d => `<option value="${d}" ${bday && bday.day === d ? 'selected' : ''}>${d}</option>`).join('');
           const monthOptions = MONTH_NAMES
             .map((m, i) => `<option value="${i + 1}" ${bday && bday.month === i + 1 ? 'selected' : ''}>${m}</option>`).join('');
+          const thisYear = new Date().getFullYear();
+          const yearOptions = Array.from({ length: 88 }, (_, i) => thisYear - 13 - i)
+            .map(y => `<option value="${y}" ${bday && bday.year === y ? 'selected' : ''}>${y}</option>`).join('');
 
           html += `
             <form class="rwd-birthday-form" id="birthdayForm" novalidate>
@@ -117,6 +120,10 @@
               <div class="form-group">
                 <label for="bdayMonth">Month</label>
                 <select id="bdayMonth" required><option value="">Month</option>${monthOptions}</select>
+              </div>
+              <div class="form-group">
+                <label for="bdayYear">Year</label>
+                <select id="bdayYear"><option value="">Year</option>${yearOptions}</select>
               </div>
               <button type="submit" class="btn-save" id="bdaySave">${bday && bday.day ? 'Update Birthday' : 'Save Birthday'}</button>
             </form>`;
@@ -130,12 +137,15 @@
             e.preventDefault();
             const day   = Number(document.getElementById('bdayDay').value);
             const month = Number(document.getElementById('bdayMonth').value);
+            const year  = Number(document.getElementById('bdayYear').value) || undefined;
             if (!day || !month) return toast('Please choose both a day and a month.', 'error');
 
             const btn = document.getElementById('bdaySave');
             UIHelper.setButtonLoading(btn, true);
             try {
-              const saved = await RewardsAPI.setBirthday(day, month);
+              await RewardsAPI.setBirthday(day, month, year);
+              // Read it back so the year (kept on the account) shows too.
+              const saved = await RewardsAPI.getBirthday();
               toast('Birthday saved!');
               renderBirthday(saved);
             } catch (err) {
