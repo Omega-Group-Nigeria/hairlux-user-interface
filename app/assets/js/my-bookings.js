@@ -432,10 +432,12 @@
         bkRescheduleTime.innerHTML = '<option value="">Loading\u2026</option>';
         bkRescheduleTime.disabled = true;
         try {
-          const [hRes, eRes] = await Promise.all([
+          const [hRes, eRes, sRes] = await Promise.all([
             APIHelper.request(API_CONFIG.ENDPOINTS.BOOKINGS_BUSINESS_HOURS),
-            APIHelper.request(API_CONFIG.ENDPOINTS.BOOKINGS_BUSINESS_EXCEPTIONS)
+            APIHelper.request(API_CONFIG.ENDPOINTS.BOOKINGS_BUSINESS_EXCEPTIONS),
+            APIHelper.request(API_CONFIG.ENDPOINTS.BOOKINGS_SETTINGS).catch(() => null)
           ]);
+          const noticeHours = sRes && sRes.data && typeof sRes.data.minNoticeHours === 'number' ? sRes.data.minNoticeHours : 2;
           const hours      = (hRes && hRes.data) || [];
           const exceptions = (eRes && eRes.data) || [];
           const [yr, mo, dy] = date.split('-').map(Number);
@@ -453,7 +455,7 @@
             if (!day || !day.isOpen) { bkRescheduleTime.innerHTML = '<option value="">Closed on this day</option>'; bkRescheduleTime.disabled = false; return; }
             openTime = day.openTime; closeTime = day.closeTime;
           }
-          const minTime  = new Date(Date.now() + 2 * 3600 * 1000);
+          const minTime  = new Date(Date.now() + noticeHours * 3600 * 1000);
           const [oh, om] = openTime.split(':').map(Number);
           const [ch, cm] = closeTime.split(':').map(Number);
           const slots = [];

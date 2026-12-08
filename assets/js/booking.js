@@ -1497,10 +1497,14 @@
       // Fetch business hours and exceptions in parallel (both public endpoints)
       var results = await Promise.all([
         APIHelper.request(API_CONFIG.ENDPOINTS.BOOKINGS_BUSINESS_HOURS),
-        APIHelper.request(API_CONFIG.ENDPOINTS.BOOKINGS_BUSINESS_EXCEPTIONS)
+        APIHelper.request(API_CONFIG.ENDPOINTS.BOOKINGS_BUSINESS_EXCEPTIONS),
+        // Minimum notice (admin setting); 2 hours if it cannot be read.
+        APIHelper.request(API_CONFIG.ENDPOINTS.BOOKINGS_SETTINGS).catch(function () { return null; })
       ]);
       var businessHours = (results[0] && results[0].data) || [];
       var exceptions = (results[1] && results[1].data) || [];
+      var noticeHours = results[2] && results[2].data && typeof results[2].data.minNoticeHours === 'number'
+        ? results[2].data.minNoticeHours : 2;
 
       // Parse date parts to avoid UTC-offset issues
       var parts = date.split('-').map(Number);
@@ -1556,9 +1560,10 @@
         closeTime = dayConfig.closeTime;
       }
 
-      // Generate 30-minute slots, filtering out anything < 2 h from now
+      // Generate 30-minute slots, filtering out anything sooner than the
+      // minimum notice (admin setting, Settings > Business Hours)
       var now = new Date();
-      var minTime = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+      var minTime = new Date(now.getTime() + noticeHours * 60 * 60 * 1000);
 
       var openParts = openTime.split(':').map(Number);
       var closeParts = closeTime.split(':').map(Number);
@@ -1581,13 +1586,15 @@
         var sh = Math.floor(mins / 60);
         var sm = mins % 60;
         var slotDate = new Date(yr, mo - 1, dy, sh, sm, 0, 0);
-        if (slotDate <= minTime) continue; // must be at least 2 h ahead
+        if (slotDate <= minTime) continue; // must be at least the minimum notice ahead
         slots.push({ h: sh, m: sm });
       }
 
       if (slots.length === 0) {
         bookingTimeEl.innerHTML = '<option value="">No available slots for this date</option>';
-        timeHelperText.textContent = 'All slots for this date are too soon. Please pick a later date or another day.';
+        timeHelperText.textContent = noticeHours > 0
+          ? 'All slots for this date are too soon: bookings need at least ' + noticeHours + ' hour' + (noticeHours === 1 ? '' : 's') + ' notice. Please pick a later date or another day.'
+          : 'All slots for this date have passed. Please pick a later date or another day.';
         timeHelperText.style.color = '#888';
       } else {
         bookingTimeEl.innerHTML = '<option value="">select a time</option>';
