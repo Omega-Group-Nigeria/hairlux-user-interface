@@ -85,10 +85,11 @@ const RewardsAPI = {
    * @param {number} month - 1-12
    * @returns {Promise<object>} the saved BirthdayProfile
    */
-  async setBirthday(day, month) {
+  async setBirthday(day, month, year) {
     const res = await APIHelper.request(API_CONFIG.ENDPOINTS.REWARDS_PROGRAM.BIRTHDAY, {
       method: 'PUT',
-      body: JSON.stringify({ day, month })
+      // year is optional: with it, the full date of birth is saved too.
+      body: JSON.stringify(year ? { day, month, year } : { day, month })
     });
     return (res && res.data) ? res.data : res;
   }
