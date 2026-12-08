@@ -75,6 +75,36 @@ const ApplicantAPI = (function () {
       });
     },
 
+    /** The appointment letter HR sent (null before it is sent). */
+    async getAppointmentLetter() {
+      const token = this.getToken();
+      if (!token) throw { status: 401, message: 'Not authenticated', data: null };
+      const res = await request(API_CONFIG.ENDPOINTS.APPLICATIONS + '/me/appointment-letter', {
+        method: 'GET',
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      return res ? res.data : null;
+    },
+
+    /** Uploads the signed copy (PDF, JPG or PNG). Multipart, so not through request(). */
+    async uploadSignedLetter(file) {
+      const token = this.getToken();
+      if (!token) throw { status: 401, message: 'Not authenticated', data: null };
+      const fd = new FormData();
+      fd.append('file', file);
+      let response, data;
+      try {
+        response = await fetch(API_CONFIG.BASE_URL + API_CONFIG.ENDPOINTS.APPLICATIONS + '/me/appointment-letter/signed', {
+          method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: fd,
+        });
+      } catch (e) {
+        throw { status: 0, message: 'Network error. Please check your connection.', data: null };
+      }
+      try { data = await response.json(); } catch (e) { data = {}; }
+      if (!response.ok) throw { status: response.status, message: (Array.isArray(data.message) ? data.message.join(' ') : data.message) || 'The upload failed.', data };
+      return data.data;
+    },
+
     getToken() {
       return localStorage.getItem(API_CONFIG.STORAGE_KEYS.APPLICANT_TOKEN);
     },

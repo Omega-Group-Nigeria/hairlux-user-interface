@@ -34,6 +34,27 @@
     const firstNameInput = document.getElementById('signup-firstName');
     const lastNameInput = document.getElementById('signup-lastName');
     const phoneInput = document.getElementById('signup-phone');
+
+    // Date of birth: fill the day, month and year lists.
+    const dobDay = document.getElementById('signup-dob-day');
+    const dobMonth = document.getElementById('signup-dob-month');
+    const dobYear = document.getElementById('signup-dob-year');
+    if (dobDay && dobMonth && dobYear) {
+      for (let d = 1; d <= 31; d++) dobDay.add(new Option(String(d), String(d).padStart(2, '0')));
+      ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+        .forEach(function (name, i) { dobMonth.add(new Option(name, String(i + 1).padStart(2, '0'))); });
+      const thisYear = new Date().getFullYear();
+      for (let y = thisYear - 13; y >= thisYear - 100; y--) dobYear.add(new Option(String(y), String(y)));
+    }
+    /** "YYYY-MM-DD", or an error message. */
+    function readBirthDate() {
+      if (!dobDay || !dobMonth || !dobYear) return { value: null };
+      if (!dobDay.value || !dobMonth.value || !dobYear.value) return { error: 'Please choose your date of birth (day, month and year).' };
+      const y = Number(dobYear.value), m = Number(dobMonth.value), d = Number(dobDay.value);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      if (dt.getUTCMonth() !== m - 1) return { error: 'That date of birth is not a real date. Check the day.' };
+      return { value: dobYear.value + '-' + dobMonth.value + '-' + dobDay.value };
+    }
     const referralCodeInput = document.getElementById('signup-referralCode');
 
     (function forwardReturnToOnLoginLink() {
@@ -203,6 +224,11 @@
         UIHelper.showToast('Please enter your first and last name', 'error');
         return;
       }
+      const birth = readBirthDate();
+      if (birth.error) {
+        UIHelper.showToast(birth.error, 'error');
+        return;
+      }
 
       // Show loading state
       submitBtn.dataset.originalText = submitBtn.dataset.defaultText || submitBtnDefaultLabel;
@@ -211,6 +237,7 @@
       try {
         const registrationData = { email, password, firstName, lastName };
         if (phone) registrationData.phone = phone;
+        if (birth.value) registrationData.dateOfBirth = birth.value;
         if (referralCode) registrationData.referralCode = referralCode;
         // The code came from a field agent's link or QR (sign-up.html?ref=CODE).
         if (referralCode && referralCodeInput && referralCodeInput.dataset.source === 'LINK') registrationData.referralSource = 'LINK';
