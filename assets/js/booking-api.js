@@ -284,8 +284,24 @@ var BookingAPI = (function () {
     return (response && response.data) || response || {};
   }
 
+  /**
+   * Walk-in price as the server will charge it: branch prices, a running
+   * sale event flash sale or a discount code (whichever takes more off).
+   * POST /bookings/walk-in/price
+   * @param {{ services: Array, bookingType?: string, branchId?: string, discountCode?: string }} payload
+   * @returns {Promise<{ subtotal: number, discount: Object|null, flashSale: Object|null, total: number }>}
+   */
+  async function getWalkInPrice(payload) {
+    var response = await APIHelper.request(API_CONFIG.ENDPOINTS.BOOKINGS + '/walk-in/price', {
+      method: 'POST',
+      body: JSON.stringify(payload || {})
+    });
+    return (response && response.data) || response || {};
+  }
+
   return {
     create: create,
+    getWalkInPrice: getWalkInPrice,
     getBranches: getBranches,
     initializeBookingPayment: initializeBookingPayment,
     verifyBookingPayment: verifyBookingPayment,
