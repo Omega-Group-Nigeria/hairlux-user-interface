@@ -66,6 +66,8 @@ const API_CONFIG = {
     REFERRALS_HISTORY: '/referrals/me/history',
     BOOKINGS_BUSINESS_HOURS: '/bookings/business-hours',
     BOOKINGS_BUSINESS_EXCEPTIONS: '/bookings/business-exceptions',
+    // { minNoticeHours }: earliest bookable time is now + this (admin setting)
+    BOOKINGS_SETTINGS: '/bookings/booking-settings',
     DISCOUNTS_VALIDATE: '/discounts/validate',
     WALLET: '/wallet',
     STATS: '/stats',
