@@ -332,6 +332,12 @@
   // tomorrow" -- sent with the booking so staff can see it runs past closing.
   let continuesNextDay = false;
   let pendingBookingAmountDue = 0;
+  // Server walk-in price for the pending booking ({ subtotal, discount, flashSale, total }):
+  // what the payment must match (sale event flash sales are only known to the server).
+  let pendingWalkInPrice = null;
+  // Server price shown in the summary and review (see requestLiveServerPrice).
+  let liveWalkInPrice = null; // { key, price }
+  let liveWalkInPriceKey = '';
   let walletBalance = 0;
   let bookingPaymentReference = '';
   let bookingPaymentProvider = BOOKING_GATEWAY_PROVIDER;
@@ -1199,7 +1205,53 @@
     };
   }
 
+  // ── Server walk-in price (sale event flash sales) ──────────────────
+  // The page only knows list prices and discount codes; a running flash sale
+  // is known only to the server, so once a branch is picked the summary and
+  // review show the server's price (POST /bookings/walk-in/price).
+  function currentWalkInPriceRequest() {
+    if (hasAnyMobileService() || !getSelectedServices().length) return null;
+    const branchId = (visitBranchEl && visitBranchEl.value) || '';
+    if (!branchId || !BookingAPI || typeof BookingAPI.getWalkInPrice !== 'function') return null;
+    const req = {
+      services: getBookingServiceLines('WALK_IN'),
+      bookingType: 'WALK_IN',
+      branchId: branchId,
+      discountCode: discountInfo ? discountInfo.code : undefined
+    };
+    return { key: JSON.stringify(req), req: req };
+  }
+  /** The server price for the current selection, or null if not loaded yet. */
+  function getLiveServerPrice() {
+    const current = currentWalkInPriceRequest();
+    return current && liveWalkInPrice && liveWalkInPrice.key === current.key ? liveWalkInPrice.price : null;
+  }
+  function requestLiveServerPrice() {
+    const current = currentWalkInPriceRequest();
+    if (!current || current.key === liveWalkInPriceKey) return;
+    liveWalkInPriceKey = current.key;
+    BookingAPI.getWalkInPrice(current.req).then(function (price) {
+      if (liveWalkInPriceKey !== current.key || !price || !Number.isFinite(Number(price.total))) return;
+      liveWalkInPrice = { key: current.key, price: price };
+      refreshSummary();
+      if (step === 3) buildReview();
+    }).catch(function () { /* the list price stays; the pay step asks again */ });
+  }
+  /** "Black Friday · Half price (50% off)" or "Discount (10% off)" and the amount off, from a server price. */
+  function serverPriceOffLine(price) {
+    if (!price) return null;
+    if (price.flashSale) {
+      const f = price.flashSale;
+      return { label: `${escHtml(f.eventName || 'Flash sale')}${f.label ? ' · ' + escHtml(f.label) : ''} (${Number(f.percent)}% off)`, amount: Number(f.amount) };
+    }
+    if (price.discount) return { label: `Discount (${Number(price.discount.percentage)}% off)`, amount: Number(price.discount.amount) };
+    return null;
+  }
+
   function refreshSummary() {
+    requestLiveServerPrice();
+    const serverPrice = getLiveServerPrice();
+    const serverOff = serverPriceOffLine(serverPrice);
     const services = getSelectedServices();
     const address = getSelectedAddress();
     const addOnCount = getAllPickedAddOns().length;
@@ -1225,9 +1277,11 @@
       <div class="summary-row"><span>Time</span><span>${bookingTimeEl.value || '-'}</span></div>
       <div class="summary-row"><span>${locationLabel}</span><span>${addrLabel}</span></div>
       <div class="summary-row"><span>Payment</span><span>👛 Wallet</span></div>
-      ${discountInfo ? `<div class="summary-row" style="color:#1f7a3f;"><span>Discount (${discountInfo.percentage}% off)</span><span>&minus;${formatMoney(getTotalPrice() - getDiscountedTotal())}</span></div>` : ''}
+      ${serverPrice
+        ? (serverOff ? `<div class="summary-row" style="color:#1f7a3f;"><span>${serverOff.label}</span><span>&minus;${formatMoney(serverOff.amount)}</span></div>` : '')
+        : (discountInfo ? `<div class="summary-row" style="color:#1f7a3f;"><span>Discount (${discountInfo.percentage}% off)</span><span>&minus;${formatMoney(getTotalPrice() - getDiscountedTotal())}</span></div>` : '')}
     `;
-    summaryTotal.textContent = formatMoney(getDiscountedTotal());
+    summaryTotal.textContent = formatMoney(serverPrice ? Number(serverPrice.total) : getDiscountedTotal());
 
     // Indicate the total reflects the selected branch's walk-in prices.
     const priceNoteEl = document.getElementById('summaryPriceNote');
@@ -1249,6 +1303,8 @@
 
   // ── Step 3: Review ────────────────────────────────────────────────
   function buildReview() {
+    const reviewServerPrice = getLiveServerPrice();
+    const reviewServerOff = serverPriceOffLine(reviewServerPrice);
     const services = getSelectedServices();
     const address = getSelectedAddress();
     const totalPrice = getTotalPrice();
@@ -1340,7 +1396,17 @@
         </div>
       </div>
 
-      ${discountInfo ? `
+      ${reviewServerPrice ? (reviewServerOff ? `
+      <div class="review-block" style="padding-top:0;border-top:none;">
+        <div class="review-detail-row">
+          <span class="review-detail-label">Subtotal</span>
+          <span class="review-detail-value">${formatMoney(Number(reviewServerPrice.subtotal))}</span>
+        </div>
+        <div class="review-detail-row">
+          <span class="review-detail-label" style="color:#1f7a3f;">${reviewServerOff.label}</span>
+          <span class="review-detail-value" style="color:#1f7a3f;">&minus;${formatMoney(reviewServerOff.amount)}</span>
+        </div>
+      </div>` : '') : discountInfo ? `
       <div class="review-block" style="padding-top:0;border-top:none;">
         <div class="review-detail-row">
           <span class="review-detail-label">Subtotal</span>
@@ -1353,7 +1419,7 @@
       </div>` : ''}
       <div class="summary-total">
         <span>Estimated Total</span>
-        <span>${formatMoney(discountInfo ? Math.round(totalPrice * (1 - discountInfo.percentage / 100)) : totalPrice)}</span>
+        <span>${formatMoney(reviewServerPrice ? Number(reviewServerPrice.total) : (discountInfo ? Math.round(totalPrice * (1 - discountInfo.percentage / 100)) : totalPrice))}</span>
       </div>
 
     `;
@@ -1702,6 +1768,7 @@
     clearGatewayPendingState();
     pendingBookingPayload = null;
     pendingBookingAmountDue = 0;
+    pendingWalkInPrice = null;
     bookingPaymentReference = '';
   }
 
@@ -1722,7 +1789,27 @@
 
     // Show discount row if applied
     let discountRow = document.getElementById('modalDiscountRow');
-    if (discountInfo) {
+    const flash = pendingWalkInPrice && pendingWalkInPrice.flashSale;
+    const serverDiscount = pendingWalkInPrice && pendingWalkInPrice.discount;
+    if (flash || serverDiscount) {
+      // Server price: a flash sale replaces a discount code (whichever takes more off).
+      if (!discountRow) {
+        discountRow = document.createElement('div');
+        discountRow.id = 'modalDiscountRow';
+        discountRow.className = 'booking-modal-row';
+        const amountDueRow = modalDebitAmount.closest('.booking-modal-row');
+        amountDueRow.parentNode.insertBefore(discountRow, amountDueRow);
+      }
+      const label = flash
+        ? `${escHtml(flash.eventName || 'Flash sale')}${flash.label ? ' · ' + escHtml(flash.label) : ''} (${Number(flash.percent)}% off)`
+        : `Discount (${Number(serverDiscount.percentage)}% off)`;
+      const off = flash ? Number(flash.amount) : Number(serverDiscount.amount);
+      discountRow.innerHTML = `<span>${label}</span><span style="color:#1f7a3f;">&minus;${formatMoney(off)}</span>`;
+      discountRow.style.display = '';
+      if (flash && discountInfo) {
+        showToast(`The ${flash.percent}% flash sale takes more off than your code, so the flash sale is used.`, 'info');
+      }
+    } else if (discountInfo) {
       if (!discountRow) {
         discountRow = document.createElement('div');
         discountRow.id = 'modalDiscountRow';
@@ -1852,6 +1939,25 @@
 
     pendingBookingPayload = payload;
     pendingBookingAmountDue = getDiscountedTotal();
+    pendingWalkInPrice = null;
+    if (bType === 'WALK_IN' && BookingAPI && typeof BookingAPI.getWalkInPrice === 'function') {
+      // The server's price includes a running flash sale (e.g. 50% off), which
+      // the page cannot work out; the card payment must match it exactly.
+      try {
+        const price = await BookingAPI.getWalkInPrice({
+          services: payload.services,
+          bookingType: bType,
+          branchId: payload.branchId,
+          discountCode: payload.discountCode
+        });
+        if (price && Number.isFinite(Number(price.total))) {
+          pendingWalkInPrice = price;
+          pendingBookingAmountDue = Number(price.total);
+        }
+      } catch (err) {
+        throw new Error((err && err.message) || 'Could not get the price for this booking. Please try again.');
+      }
+    }
     bookingPaymentReference = '';
     bookingPaymentProvider = BOOKING_GATEWAY_PROVIDER;
 
