@@ -7,11 +7,14 @@
     /* Google Play package for the Hairlux Beautician app. Change it here only:
        the ?download redirect below and the Google Play buttons both read it. */
     window.HAIRLUX_BEAUTICIAN_PLAY_ID = 'com.omegapathway.hairluxbeautician';
+    /* App Store link for the Hairlux Beautician app (also in the two App Store buttons below). */
+    window.HAIRLUX_BEAUTICIAN_IOS_URL = 'https://apps.apple.com/ng/app/hairlux-beautician/id6824106956';
 
     /* ?download smart link (e.g. beautician-app.html?download).
        Android: go straight to the Beautician app on Google Play, keeping any
        utm_ tags from this link so Play Console still credits the source.
-       iPhone, iPad and desktop: stay on this page (no App Store app yet).
+       iPhone and iPad: go to the Beautician app on the App Store.
+       Desktop: stay on this page.
        Without ?download the page behaves as normal. */
     (function () {
       'use strict';
@@ -20,6 +23,11 @@
       var ua = navigator.userAgent || '';
       var platform = (navigator.userAgentData && navigator.userAgentData.platform) || '';
       var isAndroid = /android/i.test(ua) || /android/i.test(platform);
+      var isIOS = /iP(hone|ad|od)/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOS) {
+        window.location.replace(window.HAIRLUX_BEAUTICIAN_IOS_URL);
+        return;
+      }
       if (!isAndroid) return;
       var SAFE = /^[A-Za-z0-9_.\-]{1,60}$/;
       function pick(key, fallback) {
@@ -37,11 +45,11 @@
   </script>
   <title>Hairlux for Beauticians | Get Bookings on the Hairlux App</title>
   <meta
-    content="Join Hairlux as a beautician. Get home-service and salon bookings, set your own schedule and get paid through the Hairlux Beautician app, now on Google Play."
+    content="Join Hairlux as a beautician. Get home-service and salon bookings, set your own schedule and get paid through the Hairlux Beautician app, now on the App Store and Google Play."
     name="description" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://www.hairlux.com.ng/beautician-app.html" />
-  <meta content="Hairlux for Beauticians | Now on Google Play" property="og:title" />
+  <meta content="Hairlux for Beauticians | Now on iPhone and Android" property="og:title" />
   <meta content="summary_large_image" name="twitter:card" />
   <meta content="width=device-width, initial-scale=1" name="viewport" />
   <!-- PWA: installable app (see sw.js / assets/js/pwa.js) -->
@@ -1001,7 +1009,7 @@
     <section class="wl-hero">
       <div class="wl-tag">
         <span class="wl-tag-dot"></span>
-        Hairlux for Beauticians: now on Google Play
+        Hairlux for Beauticians: now on iPhone and Android
       </div>
       <h1 class="wl-heading">Get booked. Get paid. Grow your craft.</h1>
       <p class="wl-sub">The Hairlux Beautician app connects skilled stylists and beauty professionals with customers who want salon quality at home. You choose your hours; we bring the bookings.</p>
@@ -1010,20 +1018,18 @@
           <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.52.85l14-8.5a1 1 0 0 0 0-1.7l-14-8.5A1 1 0 0 0 5 3.5z"/></svg>
           <span><small>Get it on</small><strong>Google Play</strong></span>
         </a>
-        <span class="wl-store-btn wl-store-btn--soon wl-store-btn--disabled" aria-disabled="true">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
-          <span><small>iPhone</small><strong>App Store</strong></span>
-          <span class="wl-store-chip">Soon</span>
-        </span>
+        <a href="https://apps.apple.com/ng/app/hairlux-beautician/id6824106956" class="wl-store-btn wl-store-btn--live" target="_blank" rel="noopener" id="btIosBtn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.45-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-2.99-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.89 1.15 9.14.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.24-.02 2.02-1.12 2.77-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.41-3.67zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.02.61-2.67 1.37-.58.67-1.1 1.76-.96 2.8 1.02.08 2.06-.52 2.69-1.28z"/></svg>
+          <span><small>Download on the</small><strong>App Store</strong></span>
+        </a>
       </div>
       <div class="wl-qr">
         <img src="assets/img/qr/beautician-app-web.svg" alt="QR code to open the Hairlux Beautician app page on your phone" width="148" height="148" />
         <div>
           <p class="wl-qr-title">Scan to download</p>
-          <p class="wl-qr-text">Point your Android phone's camera at the code, then tap Google Play to install the Beautician app.</p>
+          <p class="wl-qr-text">Point your phone's camera at the code, then tap App Store or Google Play to install the Beautician app.</p>
         </div>
       </div>
-      <p class="wl-store-note">The iPhone version is in progress. Android users can start today.</p>
     </section>
 
     <!-- Why Hairlux -->
@@ -1115,6 +1121,10 @@
         <a href="https://play.google.com/store/apps/details?id=com.omegapathway.hairluxbeautician&amp;referrer=utm_source%3Dhairlux_website%26utm_medium%3Dbeautician_page%26utm_campaign%3Dbeautician_launch%26utm_content%3Dfooter_button" class="wl-store-btn wl-store-btn--live js-play-link" data-utm-content="footer_button" target="_blank" rel="noopener">
           <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.52.85l14-8.5a1 1 0 0 0 0-1.7l-14-8.5A1 1 0 0 0 5 3.5z"/></svg>
           <span><small>Get it on</small><strong>Google Play</strong></span>
+        </a>
+        <a href="https://apps.apple.com/ng/app/hairlux-beautician/id6824106956" class="wl-store-btn wl-store-btn--live" target="_blank" rel="noopener">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.45-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-2.99-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.89 1.15 9.14.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.24-.02 2.02-1.12 2.77-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.41-3.67zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.02.61-2.67 1.37-.58.67-1.1 1.76-.96 2.8 1.02.08 2.06-.52 2.69-1.28z"/></svg>
+          <span><small>Download on the</small><strong>App Store</strong></span>
         </a>
       </div>
     </section>
