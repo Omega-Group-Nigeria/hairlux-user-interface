@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spin to win | Hairlux</title>
+  <meta name="description" content="Scan, spin the Hairlux prize wheel and win. Play in the Hairlux app." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="assets/img/pwa/apple-touch-icon.png" />
+  <!--
+    Prize wheel banner QR (2026-12-19). A banner QR holds
+    https://www.hairlux.com.ng/spin.html?code=CODE. The Hairlux app's own
+    scanner reads the code from the link and never opens this page. A phone
+    camera opens this page instead: the wheel is only in the app, so it says
+    to get the app, sign in and scan again (or type the code).
+  -->
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(160deg,#fff0f6 0%,#fff 55%);color:#1a1a1a;min-height:100vh}
+    .wrap{max-width:460px;margin:0 auto;padding:28px 20px 40px;text-align:center}
+    .logo{height:34px;margin-bottom:22px}
+    .wheel{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;background:conic-gradient(#e91e63 0 45deg,#ffc107 45deg 90deg,#9c27b0 90deg 135deg,#03a9f4 135deg 180deg,#e91e63 180deg 225deg,#ffc107 225deg 270deg,#9c27b0 270deg 315deg,#03a9f4 315deg 360deg);box-shadow:0 6px 18px rgba(233,30,99,.25);animation:spin 6s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media (prefers-reduced-motion:reduce){.wheel{animation:none}}
+    h1{font-size:28px;margin:0 0 6px;color:#c2185b}
+    .lead{font-size:16px;color:#444;margin:0 0 22px}
+    .code-box{background:#fff;border:2px dashed #e91e63;border-radius:14px;padding:14px;margin:0 0 22px}
+    .code-label{font-size:13px;color:#666}
+    .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:700;letter-spacing:3px;margin:4px 0 10px;word-break:break-all}
+    .btn{display:inline-block;border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none}
+    .btn-copy{background:#fce4ec;color:#c2185b}
+    ol{text-align:left;background:#fff;border-radius:14px;padding:16px 16px 16px 38px;margin:0 0 22px;box-shadow:0 2px 10px rgba(0,0,0,.05);line-height:1.6;font-size:15px}
+    ol li{margin-bottom:6px}
+    .stores{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .store{background:#111;color:#fff;min-width:170px}
+    .note{font-size:13px;color:#777;margin-top:22px}
+    .hide{display:none}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a href="index.html"><img class="logo" src="assets/img/logo-side-black.png" alt="Hairlux" /></a>
+    <div class="wheel" aria-hidden="true"></div>
+    <h1>Spin to win!</h1>
+    <p class="lead">The prize wheel is in the Hairlux app. Everyone who plays wins a prize.</p>
+
+    <div class="code-box hide" id="code-box">
+      <div class="code-label">Your code</div>
+      <div class="code" id="code"></div>
+      <button class="btn btn-copy" id="copy" type="button">Copy code</button>
+    </div>
+
+    <ol>
+      <li id="step-get">Get the <b>Hairlux</b> app (buttons below) or open it if you have it.</li>
+      <li>Sign in, or create your free account.</li>
+      <li>Go to <b>Prize wheel</b>, tap <b>Scan QR</b> and scan the banner again<span id="or-type"> or enter the code above</span>.</li>
+      <li>Spin the wheel and win!</li>
+    </ol>
+
+    <div class="stores">
+      <a class="btn store" id="play" href="https://play.google.com/store/apps/details?id=com.omegapathway.hairlux&amp;referrer=utm_source%3Dprize_wheel_banner%26utm_medium%3Dqr" target="_blank" rel="noopener">Get it on Google Play</a>
+      <a class="btn store" id="ios" href="https://apps.apple.com/ng/app/hairlux/id6823368131" target="_blank" rel="noopener">Download on the App Store</a>
+    </div>
+
+    <p class="note">One play per customer for each banner, while prizes last.</p>
+  </main>
+  <script>
+    (function () {
+      'use strict';
+      var raw = new URLSearchParams(location.search).get('code') || '';
+      var code = raw.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 30);
+      if (code.replace(/-/g, '').length >= 4) {
+        document.getElementById('code').textContent = code;
+        document.getElementById('code-box').classList.remove('hide');
+      } else {
+        document.getElementById('or-type').classList.add('hide');
+      }
+      document.getElementById('copy').addEventListener('click', function () {
+        var btn = this;
+        var done = function () { btn.textContent = 'Copied'; };
+        if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, done); else done();
+      });
+      // Show the store for this phone first.
+      var ua = navigator.userAgent || '';
+      var isIOS = /iP(hone|ad|od)/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (/android/i.test(ua)) document.getElementById('ios').classList.add('hide');
+      else if (isIOS) document.getElementById('play').classList.add('hide');
+    })();
+  </script>
+</body>
+</html>
