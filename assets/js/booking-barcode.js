@@ -289,7 +289,7 @@
     var generated = new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     text('Please arrive a few minutes early. Need to make changes? Contact us before your appointment.', PAGE_W / 2, 74, 9.5, false, MUTED, 'center');
     line(M, 60, PAGE_W - M, LINE);
-    text('Hairlux Salon & Spa - hairlux.com.ng', M, 42, 9, true, INK, 'left');
+    text('Hairlux Beauty and Wellness - hairlux.com.ng', M, 42, 9, true, INK, 'left');
     text('Generated ' + generated, PAGE_W - M, 42, 9, false, MUTED, 'right');
 
     var content = ops.join('\n');
