@@ -170,7 +170,7 @@
     state.locked = true;
     var head = document.querySelector('#services .section-head h2');
     if (head) head.textContent = cat + ' services and prices';
-    document.title = cat + ' | Hairlux Salon & Spa | Book Your Appointment';
+    document.title = cat + ' | Hairlux Beauty and Wellness | Book Your Appointment';
     var here = new URLSearchParams(location.search);
     var keep = new URLSearchParams();
     TRACKED.forEach(function (k) { if (here.get(k)) keep.set(k, here.get(k)); });
@@ -298,7 +298,7 @@
     var n = c.branches.filter(function (b) {
       return pageServices().some(function (s) { return s.branches.some(function (x) { return x.branchId === b.id; }); });
     }).length;
-    if (n > 1) $('heroEyebrow').textContent = 'Hairlux Salon & Spa \u00B7 ' + n + ' branches';
+    if (n > 1) $('heroEyebrow').textContent = 'Hairlux Beauty and Wellness \u00B7 ' + n + ' branches';
     var low = pageServices().reduce(function (min, s) { var p = lowestPrice(s); return min === null || (p !== null && p < min) ? p : min; }, null);
     if (low) $('mcSub').textContent = (state.locked ? state.category + ' from ' : 'Services from ') + naira(low);
   }
