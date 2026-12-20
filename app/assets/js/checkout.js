@@ -124,6 +124,7 @@
         // Sale event (Black Friday etc.): free delivery applied, or how much more to add for it.
         (q.freeDelivery && q.freeDelivery.applied ? '<div class="sum-row" style="color:#2fb344;font-size:.9em"><span>' + esc(q.freeDelivery.eventName) + ': free delivery</span><span></span></div>' : '') +
         (q.freeDelivery && !q.freeDelivery.applied && q.freeDelivery.amountToGo > 0 ? '<div class="sum-row" style="font-size:.9em;opacity:.8"><span>' + esc(q.freeDelivery.eventName) + ': add ' + K.ngn(q.freeDelivery.amountToGo) + ' more for free delivery</span><span></span></div>' : '') +
+        (q.freeDelivery && !q.freeDelivery.applied && q.freeDelivery.reason === 'SOLD_OUT' ? '<div class="sum-row" style="font-size:.9em;opacity:.8"><span>' + esc(q.freeDelivery.eventName) + ': all free deliveries have been used</span><span></span></div>' : '') +
         (q.discount ? '<div class="sum-row" style="color:#2fb344"><span>Discount (' + esc(q.discount.code) + ')</span><span>-' + K.ngn(q.discount.amount) + '</span></div>' : '') +
         (podChosen && pod.handlingFee > 0 ? '<div class="sum-row"><span>Pay on Delivery handling fee (' + pod.handlingFeePercent + '%)</span><span>' + K.ngn(pod.handlingFee) + '</span></div>' : '') +
         '<div class="sum-row total"><span>Total</span><span>' + K.ngn(podChosen && pod.totalAmount != null ? pod.totalAmount : q.totalAmount) + '</span></div>' +
