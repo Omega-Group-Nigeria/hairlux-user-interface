@@ -5,18 +5,18 @@
 
 <head>
   <meta charset="utf-8" />
-  <title>Hairlux Salon & Spa</title>
+  <title>Hairlux Beauty and Wellness</title>
   <meta
-    content="Hairlux Salon & Spa delivers premium hair, beauty, and wellness services straight to your location. Book a luxury mobile spa experience today."
+    content="Hairlux Beauty and Wellness delivers premium hair, beauty, and wellness services straight to your location. Book a luxury mobile spa experience today."
     name="description" />
   <meta name="robots" content="index, follow" />
-  <meta content="Hairlux Salon & Spa" property="og:title" />
+  <meta content="Hairlux Beauty and Wellness" property="og:title" />
   <meta
-    content="Hairlux Salon & Spa delivers premium hair, beauty, and wellness services straight to your location. Book a luxury mobile spa experience today."
+    content="Hairlux Beauty and Wellness delivers premium hair, beauty, and wellness services straight to your location. Book a luxury mobile spa experience today."
     property="og:description" />
-  <meta content="Hairlux Salon & Spa" name="twitter:title" />
+  <meta content="Hairlux Beauty and Wellness" name="twitter:title" />
   <meta
-    content="Hairlux Salon & Spa delivers premium hair, beauty, and wellness services straight to your location. Book a luxury mobile spa experience today."
+    content="Hairlux Beauty and Wellness delivers premium hair, beauty, and wellness services straight to your location. Book a luxury mobile spa experience today."
     property="twitter:description" />
   <meta property="og:type" content="website" />
   <meta content="summary_large_image" name="twitter:card" />
@@ -252,8 +252,8 @@
   {
     "@context": "https://schema.org",
     "@type": "BeautySalon",
-    "name": "Hairlux Salon & Spa",
-    "description": "Hairlux Salon & Spa delivers premium hair, beauty, and wellness services straight to your location. Book a luxury mobile spa experience today.",
+    "name": "Hairlux Beauty and Wellness",
+    "description": "Hairlux Beauty and Wellness delivers premium hair, beauty, and wellness services straight to your location. Book a luxury mobile spa experience today.",
     "url": "https://hairlux.com.ng"
   }
   </script>
@@ -627,7 +627,7 @@
                 <div class="content-s">
                   <div class="content-gap-s">
                     <div class="tag-small">Hairlux</div>
-                    <h2 class="h-m">World class salon and spa experiences, delivered wherever you are.</h2>
+                    <h2 class="h-m">World class beauty and wellness experiences, delivered wherever you are.</h2>
                   </div>
                 </div>
               </div>
@@ -835,7 +835,12 @@
           <h2 class="h-l">Trusted by Thousands</h2>
         </div>
       </div>
-      <div class="w-layout-grid grid-5-columns">
+      <style>
+        .impact-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+        .impact-stats > .inner-container { flex: 1 1 140px; max-width: 200px; padding: 20px 8px !important; }
+        .impact-stats .h-m { white-space: nowrap; }
+      </style>
+      <div class="impact-stats">
 
         <div class="inner-container" style="padding: 20px; text-align: center;">
           <div id="stat-bookings" class="h-m" style="margin-bottom: 4px;">--</div>
@@ -860,6 +865,16 @@
         <div class="inner-container" style="padding: 20px; text-align: center;">
           <div id="stat-professionals" class="h-m" style="margin-bottom: 4px;">--</div>
           <div class="p-s normal">Beauty Professionals</div>
+        </div>
+
+        <div class="inner-container" style="padding: 20px; text-align: center;">
+          <div id="stat-beauticians" class="h-m" style="margin-bottom: 4px;">--</div>
+          <div class="p-s normal">Beauticians</div>
+        </div>
+
+        <div class="inner-container" style="padding: 20px; text-align: center;">
+          <div id="stat-partner-branches" class="h-m" style="margin-bottom: 4px;">--</div>
+          <div class="p-s normal">Partner Branches</div>
         </div>
 
       </div>
@@ -1021,6 +1036,8 @@
         document.getElementById("stat-rating").innerText = (data.averageRating || 0) + " / 5.0";
         animateCounter("stat-branches", data.branches || 0, "");
         animateCounter("stat-professionals", data.professionals || 0, "+");
+        animateCounter("stat-beauticians", data.beauticians || 0, "+");
+        animateCounter("stat-partner-branches", data.partnerBranches || 0, "");
       } catch (error) {
         console.error("Failed to load statistics:", error);
       }
