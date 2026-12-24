@@ -503,4 +503,31 @@
       // ── Init ──────────────────────────────────────────────────────
       txTableBody.innerHTML = '<tr><td colspan="8" class="empty-state">Loading booking history...</td></tr>';
       loadTransactions().then(render);
+
+      // ── "Are you satisfied with your service?" ────────────────────
+      // Asked about the newest completed service without an answer. Closing it
+      // puts it away until the next visit; an answer ends it for good.
+      const sfModal = document.getElementById('sfModal');
+      const closeFeedback = () => {
+        sfModal.classList.remove('show');
+        try { sessionStorage.setItem('hairlux_feedback_later', '1'); } catch (_) { /* asks again, no harm */ }
+      };
+      document.getElementById('sfClose').addEventListener('click', closeFeedback);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && sfModal.classList.contains('show')) closeFeedback(); });
+
+      async function askFeedback() {
+        try { if (sessionStorage.getItem('hairlux_feedback_later')) return; } catch (_) { /* ask */ }
+        try {
+          const res = await APIHelper.request('/service-feedback/pending', { method: 'GET' });
+          if (!res || !res.data) return;
+          ServiceFeedback.mount(document.getElementById('sfBody'), res.data, async form => {
+            // Pictures need a form upload, which APIHelper does not do. This
+            // first call renews the sign-in if it ran out while they typed.
+            await APIHelper.request('/service-feedback/pending', { method: 'GET' });
+            return ServiceFeedback.call('/service-feedback/' + res.data.id, { method: 'POST', body: form, headers: { Authorization: 'Bearer ' + APIHelper.getToken() } });
+          });
+          sfModal.classList.add('show');
+        } catch (_) { /* feedback is extra: never block the page over it */ }
+      }
+      askFeedback();
     });
