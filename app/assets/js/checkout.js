@@ -18,7 +18,7 @@
   function couponBox(q) {
     if (q && q.discount) {
       return '<div class="note ok" style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
-        '<span><strong>' + esc(q.discount.code) + '</strong> applied' + (q.discount.percentage ? ' (' + esc(String(q.discount.percentage)) + '% off items)' : '') + '</span>' +
+        '<span><strong>' + esc(q.discount.code) + '</strong> applied' + (q.discount.freeDelivery ? ' (free delivery)' : q.discount.percentage ? ' (' + esc(String(q.discount.percentage)) + '% off items)' : ' (' + K.ngn(q.discount.amount) + ' off)') + '</span>' +
         '<button type="button" class="btn-shop ghost sm" id="coupon-remove">Remove</button></div>';
     }
     var mine = st.coupons.filter(function (c) { return (c.scopes || []).indexOf('SHOP') >= 0; });
@@ -29,7 +29,7 @@
       '<button type="button" class="btn-shop ghost sm" id="coupon-apply"' + (st.codeBusy ? ' disabled' : '') + '>' + (st.codeBusy ? 'Checking...' : 'Apply') + '</button></div>' +
       (st.codeError ? '<div class="small" style="color:#d63939;margin-top:6px">' + esc(st.codeError) + '</div>' : '') +
       (mine.length ? '<div class="small muted" style="margin-top:8px">Your coupons: ' + mine.map(function (c) {
-        return '<button type="button" class="btn-shop ghost sm coupon-mine" data-code="' + esc(c.code) + '" style="margin:4px 4px 0 0">' + esc(c.code) + ' (' + esc(String(c.percentage)) + '% off)</button>';
+        return '<button type="button" class="btn-shop ghost sm coupon-mine" data-code="' + esc(c.code) + '" style="margin:4px 4px 0 0">' + esc(c.code) + ' (' + (c.freeDelivery ? 'free delivery' : c.freeProductId ? 'free product' : esc(String(c.percentage)) + '% off') + ')</button>';
       }).join('') + '</div>' : '') +
       '</div>';
   }

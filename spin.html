@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Spin to win | Hairlux</title>
-  <meta name="description" content="Scan, spin the Hairlux prize wheel and win. Play in the Hairlux app." />
+  <title>Spin &amp; Win | Hairlux</title>
+  <meta name="description" content="Play Hairlux Spin &amp; Win for free, in the Hairlux app or on this website." />
   <meta name="robots" content="noindex" />
   <link rel="icon" href="assets/img/pwa/apple-touch-icon.png" />
   <!--
-    Prize wheel banner QR (2026-12-19). A banner QR holds
+    Spin & Win banner QR. A banner QR holds
     https://www.hairlux.com.ng/spin.html?code=CODE. The Hairlux app's own
     scanner reads the code from the link and never opens this page. A phone
-    camera opens this page instead: the wheel is only in the app, so it says
-    to get the app, sign in and scan again (or type the code).
+    camera opens this page instead: the customer can play on this website
+    (app/spin-win.html) or get the app, sign in and scan again.
   -->
   <style>
     *{box-sizing:border-box}
@@ -42,19 +42,20 @@
     <a href="index.html"><img class="logo" src="assets/img/logo-side-black.png" alt="Hairlux" /></a>
     <div class="wheel" aria-hidden="true"></div>
     <h1>Spin to win!</h1>
-    <p class="lead">The prize wheel is in the Hairlux app. Everyone who plays wins a prize.</p>
+    <p class="lead">Sign in to your Hairlux account and spin for free.</p>
 
     <div class="code-box hide" id="code-box">
       <div class="code-label">Your code</div>
       <div class="code" id="code"></div>
       <button class="btn btn-copy" id="copy" type="button">Copy code</button>
+      <a class="btn btn-copy" id="web" href="app/spin-win.html">Play on this website</a>
     </div>
 
     <ol>
       <li id="step-get">Get the <b>Hairlux</b> app (buttons below) or open it if you have it.</li>
       <li>Sign in, or create your free account.</li>
-      <li>Go to <b>Prize wheel</b>, tap <b>Scan QR</b> and scan the banner again<span id="or-type"> or enter the code above</span>.</li>
-      <li>Spin the wheel and win!</li>
+      <li>Go to <b>Spin &amp; Win</b> and scan the QR again<span id="or-type"> or enter the code above</span>.</li>
+      <li>Spin the wheel!</li>
     </ol>
 
     <div class="stores">
@@ -62,7 +63,7 @@
       <a class="btn store" id="ios" href="https://apps.apple.com/ng/app/hairlux/id6823368131" target="_blank" rel="noopener">Download on the App Store</a>
     </div>
 
-    <p class="note">One play per customer for each banner, while prizes last.</p>
+    <p class="note">While prizes last. The rules of each campaign are shown before you spin.</p>
   </main>
   <script>
     (function () {
@@ -71,6 +72,7 @@
       var code = raw.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 30);
       if (code.replace(/-/g, '').length >= 4) {
         document.getElementById('code').textContent = code;
+        document.getElementById('web').href = 'app/spin-win.html?code=' + encodeURIComponent(code);
         document.getElementById('code-box').classList.remove('hide');
       } else {
         document.getElementById('or-type').classList.add('hide');

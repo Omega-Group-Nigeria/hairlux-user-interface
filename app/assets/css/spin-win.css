@@ -1,0 +1,27 @@
+/* Spin & Win (2026-12-24). Loaded after shop.css, which has the shared look. */
+.sw-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+.sw-code { display: flex; gap: 8px; margin-top: 10px; }
+.sw-code input, .sw-field input, .sw-field select { flex: 1; min-width: 0; width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: transparent; color: inherit; font: inherit; }
+.sw-field select option { color: #1a1a1a; }
+.sw-code input { text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.sw-field { display: grid; gap: 6px; margin-bottom: 12px; font-size: 14px; }
+.sw-banner { width: 100%; max-height: 260px; object-fit: cover; border-radius: var(--radius-md); display: block; margin-bottom: 14px; }
+.sw-play { text-align: center; }
+.sw-wheel { position: relative; width: min(360px, 100%); margin: 18px auto; }
+.sw-wheel svg { display: block; width: 100%; height: auto; border-radius: 50%; box-shadow: 0 8px 26px rgba(0, 0, 0, .18); transition: transform 4.5s cubic-bezier(.12, .75, .15, 1); }
+.sw-wheel::before { content: ""; position: absolute; z-index: 2; left: 50%; top: -10px; transform: translateX(-50%); border: 13px solid transparent; border-top: 24px solid #1f2328; border-bottom: 0; }
+[data-theme="dark"] .sw-wheel::before { border-top-color: #fff; }
+.sw-left { font-weight: 600; margin-bottom: 12px; }
+.sw-result { margin-top: 16px; }
+.sw-prize { font-size: 24px; font-weight: 700; margin: 4px 0 8px; }
+.sw-facts { display: grid; gap: 8px; margin: 14px 0; font-size: 14.5px; }
+.sw-facts b { display: block; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.sw-qr { width: 190px; margin: 10px auto; background: #fff; padding: 8px; border-radius: 10px; }
+.sw-qr svg { display: block; width: 100%; height: auto; }
+.dcode .digits.sw-digits { font-size: clamp(20px, 7vw, 30px); letter-spacing: .1em; word-break: break-all; }
+.sw-terms { white-space: pre-line; font-size: 13.5px; color: var(--muted); margin-top: 16px; text-align: left; }
+.sw-hist { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; display: grid; gap: 6px; }
+button.ocard { width: 100%; text-align: left; font: inherit; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .sw-wheel svg { transition: none; } }
+
+[hidden] { display: none !important; }

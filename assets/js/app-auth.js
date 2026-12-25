@@ -19,6 +19,15 @@
       return;
     }
 
+    // A Spin & Win QR scanned before signing in: carry on to the wheel
+    // (spin-win.js keeps the code and clears it).
+    try {
+      if (localStorage.getItem('hairlux.spin.code') && /\/app\/(index\.html)?$/.test(window.location.pathname)) {
+        window.location.replace('spin-win.html');
+        return;
+      }
+    } catch (_) { /* storage blocked */ }
+
     // Do not force refresh on every page load.
     // Access token refresh is handled on-demand in APIHelper.request() when a protected call returns 401.
 
@@ -68,7 +77,7 @@
       if (!list || list.querySelector('a[href="shop.html"]')) return;
       var page = (window.location.pathname.split('/').pop() || '').toLowerCase();
       var after = list.querySelector('a[href="services.html"]');
-      [['shop.html', 'Shop'], ['shop-orders.html', 'Shop Orders']].reverse().forEach(function (l) {
+      [['shop.html', 'Shop'], ['shop-orders.html', 'Shop Orders'], ['spin-win.html', 'Spin & Win']].reverse().forEach(function (l) {
         var a = document.createElement('a');
         a.href = l[0];
         a.className = 'dropdown-link w-dropdown-link' + (page === l[0] ? ' w--current' : '');
